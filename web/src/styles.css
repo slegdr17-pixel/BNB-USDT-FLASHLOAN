@@ -18,3 +18,6 @@
 
 .chart-market-tabs{display:flex;gap:4px;flex-shrink:0}.chart-market-tabs button{background:transparent;border:1px solid #303840;color:#89929b;padding:8px 10px;border-radius:2px;font:8px var(--mono);letter-spacing:.4px}.chart-market-tabs button.selected{background:#352024;border-color:#71434a;color:#e5b6b9}.tradingview-futures-frame{display:block;width:100%;height:470px;border:0;background:#101316}
 @media(max-width:760px){.chart-market-tabs{width:100%}.chart-market-tabs button{flex:1}.tradingview-futures-frame{height:420px}}
+
+.tradingview-futures-host{display:block;width:100%;height:470px;min-height:420px;background:#101316;overflow:hidden}
+@media(max-width:760px){.tradingview-futures-host{height:420px;min-height:420px}}
