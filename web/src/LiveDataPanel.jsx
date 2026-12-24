@@ -4,7 +4,7 @@ import { fetchBscDexMarkets, fetchVenusMarkets } from "./data/liveMarketData";
 
 const usd = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: n >= 1e6 ? "compact" : "standard", maximumFractionDigits: n >= 100 ? 2 : 6 }).format(n || 0);
 
-export default function LiveDataPanel() {
+export default function LiveDataPanel({ onData }) {
   const [pairs, setPairs] = useState([]);
   const [venus, setVenus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,7 +14,7 @@ export default function LiveDataPanel() {
     setLoading(true);
     const outcomes = await Promise.allSettled([fetchBscDexMarkets(), fetchVenusMarkets()]);
     const nextErrors = [];
-    if (outcomes[0].status === "fulfilled") setPairs(outcomes[0].value);
+    if (outcomes[0].status === "fulfilled") { setPairs(outcomes[0].value); onData?.(outcomes[0].value); }
     else nextErrors.push("DEX market feed: " + outcomes[0].reason.message);
     if (outcomes[1].status === "fulfilled") setVenus(outcomes[1].value);
     else nextErrors.push("Venus API: " + outcomes[1].reason.message);
