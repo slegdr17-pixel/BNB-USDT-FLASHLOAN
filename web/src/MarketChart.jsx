@@ -144,7 +144,7 @@ export default function MarketChart({ pairs = [] }) {
     <div className="panel-top chart-panel-heading">
       <div><b><BarChart3 size={14} style={{display:"inline",verticalAlign:"-2px",marginRight:7}}/>Market chart</b>
         <small>{marketMode === "futures" ? "CME futures · TradingView embedded market chart" : "BNB Chain DEX pool · historical OHLCV candles · USD"}</small></div>
-      <div className="chart-status"><i className={error ? "chart-status-error" : ""}/>{loading ? "LOADING" : error ? "FEED ISSUE" : "ON-CHAIN INDEX"}</div>
+      <div className="chart-status"><i className={error ? "chart-status-error" : ""}/>{marketMode === "futures" ? "TRADINGVIEW" : loading ? "LOADING" : error ? "FEED ISSUE" : "ON-CHAIN INDEX"}</div>
     </div>
     <div className="chart-toolbar">
       <select aria-label="Select market" value={activePair?.pairAddress || ""} onChange={e => setSelected(e.target.value)} disabled={!chartPairs.length}>
@@ -153,7 +153,7 @@ export default function MarketChart({ pairs = [] }) {
       <div className="chart-frames">{FRAMES.map(f => <button key={f.label} className={frameLabel === f.label ? "selected" : ""} onClick={() => setFrameLabel(f.label)}>{f.label}</button>)}</div>
       <span className="chart-updated">{lastUpdated ? lastUpdated.toLocaleTimeString() : "—"}</span>
     </div>
-    {marketMode === "futures" ? <iframe className="tradingview-futures-frame" title={futuresSymbol + " futures chart"} src={tvUrl} loading="lazy" allowFullScreen /> : <div className="chart-canvas" ref={hostRef}/>}
+    <div className="chart-canvas" ref={hostRef} style={{ display: marketMode === "crypto" ? "block" : "none" }} />{marketMode === "futures" && <iframe className="tradingview-futures-frame" title={futuresSymbol + " futures chart"} src={tvUrl} loading="lazy" allowFullScreen /> }
     {error && marketMode === "crypto" && <div className="chart-error">{error}</div>}
     <div className="panel-foot"><span>{marketMode === "futures" ? "Source: TradingView embedded chart · CME continuous futures" : "Source: GeckoTerminal public API · pool OHLCV"}</span><span>{marketMode === "futures" ? futuresSymbol + " · " + frameLabel : candles.length + " CANDLES / REFRESH 60S"}</span></div>
     <div className="chart-disclaimer">{marketMode === "futures" ? "TradingView-hosted chart for continuous CME futures symbols. Real-time exchange data availability and delay depend on TradingView and CME market-data entitlements; this embed does not provide a raw data API or brokerage execution." : "Indexed DEX candles, not TradingView exchange data or executable quotes. Public API is cached and rate-limited; verify current pool state and router quotes separately before any transaction."}</div>
