@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import LiveDataPanel from "./LiveDataPanel";
 import ProviderBridgePanel from "./ProviderBridgePanel";
+import "./bridge/loadAdapters";
 import { Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Cpu, Gauge, Layers3, LockKeyhole, Menu, Radio, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Wallet, X, Zap } from "lucide-react";
 
 const nav = [
