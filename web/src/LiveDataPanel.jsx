@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Activity, ExternalLink, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { fetchBscDexMarkets, fetchVenusMarkets } from "./data/liveMarketData";
 
