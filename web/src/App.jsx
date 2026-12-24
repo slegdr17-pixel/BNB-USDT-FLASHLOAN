@@ -1,20 +1,16 @@
 import React, { useMemo, useState } from "react";
 import LiveDataPanel from "./LiveDataPanel";
+import ProviderBridgePanel from "./ProviderBridgePanel";
 import { Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Cpu, Gauge, Layers3, LockKeyhole, Menu, Radio, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Wallet, X, Zap } from "lucide-react";
 
 const nav = [
   ["Overview", Gauge], ["Arbitrage scanner", Search], ["Flash loans", Zap],
   ["Execution lab", Cpu], ["Activity", Activity]
 ];
-const markets = [
-  {pair:"USDT / WBNB",a:"PancakeSwap",b:"Biswap",buy:604.12,sell:606.08,depth:"$2.4M"},
-  {pair:"USDT / ETH",a:"PancakeSwap",b:"ApeSwap",buy:3.421,sell:3.438,depth:"$1.8M"},
-  {pair:"USDT / BTCB",a:"Biswap",b:"PancakeSwap",buy:96720,sell:96910,depth:"$940K"}
-];
 const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
 
 export default function App(){
-  const [active,setActive]=useState("Overview"),[amount,setAmount]=useState("100000"),[fee,setFee]=useState("0.05"),[edge,setEdge]=useState("0.30"),[cost,setCost]=useState("0.04"),[ran,setRan]=useState(false),[mobile,setMobile]=useState(false),[toast,setToast]=useState("");
+  const [active,setActive]=useState("Overview"),[livePairs,setLivePairs]=useState([]),[amount,setAmount]=useState("100000"),[fee,setFee]=useState("0.05"),[edge,setEdge]=useState("0.30"),[cost,setCost]=useState("0.04"),[ran,setRan]=useState(false),[mobile,setMobile]=useState(false),[toast,setToast]=useState("");
   const calc=useMemo(()=>{const p=Math.max(0,Number(amount)||0),g=p*(Number(edge)||0)/100,f=p*(Number(fee)||0)/100,c=p*(Number(cost)||0)/100;return {gross:g,fee:f,cost:c,net:g-f-c};},[amount,fee,edge,cost]);
   function notify(s){setToast(s);window.setTimeout(()=>setToast(""),3200);}
   const navButtons=nav.map(([label,Icon])=><button key={label} className={"nav-item "+(active===label?"active":"")} onClick={()=>{setActive(label);setMobile(false);}}><Icon size={17}/><span>{label}</span>{label==="Arbitrage scanner"&&<i className="nav-count">03</i>}</button>);
@@ -32,10 +28,11 @@ export default function App(){
       <div className="content">
         <div className="page-heading"><div><div className="eyebrow"><i/>BNB CHAIN · RESEARCH ENVIRONMENT</div><h1>{active==="Overview"?"Liquidity overview":active}</h1><p>Monitor routes, model flash-loan economics, and prepare your execution workflow.</p></div><div className="heading-right"><div className="updated"><i/>LOCAL DEMO DATA</div><button className="outline-btn" onClick={()=>notify("Demo data refreshed.")}><RefreshCw size={14}/>Refresh</button></div></div>
         <div className="notice"><div className="notice-icon"><LockKeyhole size={16}/></div><div><b>Provider bridge not connected</b><span>Simulation-only workspace. Later, connect your chosen lender by implementing <code>web/src/bridge/provider.js</code>.</span></div><label>NOT CONFIGURED</label></div>
-        <div style={{marginBottom:22}}><LiveDataPanel /></div>
-        <section className="metric-grid"><Metric label="AVAILABLE LIQUIDITY" value="—" detail="Provider connection required" icon={Layers3}/><Metric label="ROUTES MONITORED" value="03" detail="Illustrative market pairs" icon={ArrowLeftRight}/><Metric label="SIMULATED NET P&L" value={ran?money(calc.net):"$0.00"} detail={ran?"Latest local calculation":"No simulations run"} icon={Activity}/><Metric label="NETWORK STATUS" value="OFFLINE" detail="No RPC configured" icon={Radio} status/></section>
+        <div style={{marginBottom:22}}><LiveDataPanel onData={setLivePairs} /></div>
+        <div style={{marginBottom:22}}><ProviderBridgePanel /></div>
+        <section className="metric-grid"><Metric label="AVAILABLE LIQUIDITY" value="—" detail="Provider connection required" icon={Layers3}/><Metric label="ROUTES MONITORED" value={String(livePairs.length).padStart(2,"0")} detail="Live indexed BNB Chain pairs" icon={ArrowLeftRight}/><Metric label="SIMULATED NET P&L" value={ran?money(calc.net):"$0.00"} detail={ran?"Latest local calculation":"No simulations run"} icon={Activity}/><Metric label="NETWORK STATUS" value="OFFLINE" detail="No RPC configured" icon={Radio} status/></section>
         <div className="section-row"><div><div className="section-kicker">MARKET INTELLIGENCE</div><h2>Arbitrage watchlist</h2></div><button className="text-btn" onClick={()=>setActive("Arbitrage scanner")}>Open scanner <ArrowUpRight size={14}/></button></div>
-        <section className="panel market-panel"><div className="panel-top"><div><b>Cross-venue price monitor</b><small>Illustrative prices · not live quotes</small></div><div className="panel-tools"><i/>DEMO FEED <button className="icon-btn" onClick={()=>notify("Demo feed refreshed.")}><RefreshCw size={14}/></button></div></div><div className="table-wrap"><table><thead><tr><th>MARKET</th><th>BUY VENUE</th><th>SELL VENUE</th><th>BUY PRICE</th><th>SELL PRICE</th><th>DEPTH</th><th>STATUS</th></tr></thead><tbody>{markets.map(m=><tr key={m.pair}><td className="pair-cell">{m.pair}</td><td>{m.a}</td><td>{m.b}</td><td className="number">{m.buy.toLocaleString("en-US")}</td><td className="number">{m.sell.toLocaleString("en-US")}</td><td>{m.depth}</td><td><span className="watch-tag">WATCH</span></td></tr>)}</tbody></table></div><div className="panel-foot"><span>Static sample values for interface testing.</span><span>3 MARKETS <i>/</i> BNB MAINNET TARGET</span></div></section>
+        <section className="panel market-panel"><div className="panel-top"><div><b>Live cross-venue market watchlist</b><small>Indexed BNB Chain observations · indicative, not executable quotes</small></div><div className="panel-tools"><i/>LIVE INDEX <button className="icon-btn" onClick={()=>notify("Market feed refreshes automatically every 30 seconds.")}><RefreshCw size={14}/></button></div></div><div className="table-wrap"><table><thead><tr><th>MARKET</th><th>VENUE</th><th>PRICE USD</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>24H CHANGE</th><th>PAIR</th></tr></thead><tbody>{livePairs.slice(0,8).map(p=><tr key={p.pairAddress}><td className="pair-cell">{p.base} / {p.quote}</td><td>{p.dexId}</td><td className="number">{money(p.priceUsd)}</td><td className="number">{money(p.liquidityUsd)}</td><td className="number">{money(p.volume24h)}</td><td className={(p.priceChange24h>=0?"positive":"negative")+" number"}>{p.priceChange24h.toFixed(2)}%</td><td><a className="feed-link" href={p.url} target="_blank" rel="noreferrer">View ↗</a></td></tr>)}{livePairs.length===0&&<tr><td colSpan="7">Waiting for live market feed. Check feed status above.</td></tr>}</tbody></table></div><div className="panel-foot"><span>Source: DexScreener public BNB Chain token-pair index.</span><span>{livePairs.length} PAIRS INDEXED <i>/</i> AUTO-REFRESH 30S</span></div></section>
         <div className="lower-grid">
           <section className="panel calculator"><div className="panel-top"><div><b>Flash-loan simulator</b><small>Model a single-transaction opportunity</small></div><span className="sim-tag">SIMULATOR</span></div>
             <Field label="LOAN PRINCIPAL" suffix="USDT"><div className="amount-input"><span>$</span><input value={amount} onChange={e=>{setAmount(e.target.value);setRan(false);}} inputMode="decimal"/><span className="currency">USDT</span></div></Field>
