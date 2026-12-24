@@ -143,13 +143,21 @@ export default function MarketChart({ pairs = [] }) {
   return <section className="panel market-chart-panel">
     <div className="panel-top chart-panel-heading">
       <div><b><BarChart3 size={14} style={{display:"inline",verticalAlign:"-2px",marginRight:7}}/>Market chart</b>
-        <small>{marketMode === "futures" ? "CME futures · TradingView embedded market chart" : "BNB Chain DEX pool · historical OHLCV candles · USD"}</small></div>
+        <small>{marketMode === "futures" ? "US index futures · TradingView embedded market chart" : "BNB Chain DEX pool · historical OHLCV candles · USD"}</small></div>
+      <div className="chart-market-tabs" role="group" aria-label="Market type">
+        <button className={marketMode === "crypto" ? "selected" : ""} onClick={() => setMarketMode("crypto")}>BNB CHAIN</button>
+        <button className={marketMode === "futures" ? "selected" : ""} onClick={() => setMarketMode("futures")}>US FUTURES</button>
+      </div>
       <div className="chart-status"><i className={error ? "chart-status-error" : ""}/>{marketMode === "futures" ? "TRADINGVIEW" : loading ? "LOADING" : error ? "FEED ISSUE" : "ON-CHAIN INDEX"}</div>
     </div>
     <div className="chart-toolbar">
-      <select aria-label="Select market" value={activePair?.pairAddress || ""} onChange={e => setSelected(e.target.value)} disabled={!chartPairs.length}>
+      {marketMode === "crypto" && <select aria-label="Select market" value={activePair?.pairAddress || ""} onChange={e => setSelected(e.target.value)} disabled={!chartPairs.length}>
         {chartPairs.length ? chartPairs.map(p => <option key={p.pairAddress} value={p.pairAddress}>{p.base}/{p.quote} · {p.dexId}</option>) : <option value="">Waiting for markets…</option>}
-      </select>
+      </select>}
+      {marketMode === "futures" && <select aria-label="Select US futures contract" value={futuresSymbol} onChange={e => setFuturesSymbol(e.target.value)}>
+        <option value="CME_MINI:NQ1!">NASDAQ 100 · NQ1!</option>
+        <option value="CME_MINI:ES1!">S&amp;P 500 · ES1!</option>
+      </select>}
       <div className="chart-frames">{FRAMES.map(f => <button key={f.label} className={frameLabel === f.label ? "selected" : ""} onClick={() => setFrameLabel(f.label)}>{f.label}</button>)}</div>
       <span className="chart-updated">{lastUpdated ? lastUpdated.toLocaleTimeString() : "—"}</span>
     </div>
