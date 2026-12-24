@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import LiveDataPanel from "./LiveDataPanel";
 import ProviderBridgePanel from "./ProviderBridgePanel";
+import MarketChart from "./MarketChart";
 import "./bridge/loadAdapters";
 import { Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Cpu, Gauge, Layers3, LockKeyhole, Menu, Radio, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Wallet, X, Zap } from "lucide-react";
 
@@ -31,6 +32,7 @@ export default function App(){
         <div className="page-heading"><div><div className="eyebrow"><i/>BNB CHAIN · RESEARCH ENVIRONMENT</div><h1>{active==="Overview"?"Liquidity overview":active}</h1><p>Monitor routes, model flash-loan economics, and prepare your execution workflow.</p></div><div className="heading-right"><div className="updated"><i/>PUBLIC MARKET FEED</div><button className="outline-btn" onClick={()=>notify("Demo data refreshed.")}><RefreshCw size={14}/>Refresh</button></div></div>
         <div className="notice"><div className="notice-icon"><LockKeyhole size={16}/></div><div><b>Extensible provider bridge ready</b><span>Add any compatible lender through its protocol-specific adapter. Real borrowing remains disabled until that adapter is implemented and verified.</span></div><label>ADAPTER REQUIRED</label></div>
         <div style={{marginBottom:22}}><LiveDataPanel onData={setLivePairs} /></div>
+        <div style={{marginBottom:22}}><MarketChart pairs={livePairs} /></div>
         <div style={{marginBottom:22}}><ProviderBridgePanel /></div>
         <section className="metric-grid"><Metric label="AVAILABLE LIQUIDITY" value="—" detail="Provider connection required" icon={Layers3}/><Metric label="ROUTES MONITORED" value={String(livePairs.length).padStart(2,"0")} detail="Live indexed BNB Chain pairs" icon={ArrowLeftRight}/><Metric label="SIMULATED NET P&L" value={ran?money(calc.net):"$0.00"} detail={ran?"Latest local calculation":"No simulations run"} icon={Activity}/><Metric label="NETWORK STATUS" value="OFFLINE" detail="No RPC configured" icon={Radio} status/></section>
         <div className="section-row"><div><div className="section-kicker">MARKET INTELLIGENCE</div><h2>Arbitrage watchlist</h2></div><button className="text-btn" onClick={()=>setActive("Arbitrage scanner")}>Open scanner <ArrowUpRight size={14}/></button></div>
