@@ -1,0 +1,53 @@
+import { useMemo, useState } from "react";
+import { Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Cpu, Gauge, Layers3, LockKeyhole, Menu, Radio, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Wallet, X, Zap } from "lucide-react";
+
+const nav = [
+  ["Overview", Gauge], ["Arbitrage scanner", Search], ["Flash loans", Zap],
+  ["Execution lab", Cpu], ["Activity", Activity]
+];
+const markets = [
+  {pair:"USDT / WBNB",a:"PancakeSwap",b:"Biswap",buy:604.12,sell:606.08,depth:"$2.4M"},
+  {pair:"USDT / ETH",a:"PancakeSwap",b:"ApeSwap",buy:3.421,sell:3.438,depth:"$1.8M"},
+  {pair:"USDT / BTCB",a:"Biswap",b:"PancakeSwap",buy:96720,sell:96910,depth:"$940K"}
+];
+const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
+
+export default function App(){
+  const [active,setActive]=useState("Overview"),[amount,setAmount]=useState("100000"),[fee,setFee]=useState("0.05"),[edge,setEdge]=useState("0.30"),[cost,setCost]=useState("0.04"),[ran,setRan]=useState(false),[mobile,setMobile]=useState(false),[toast,setToast]=useState("");
+  const calc=useMemo(()=>{const p=Math.max(0,Number(amount)||0),g=p*(Number(edge)||0)/100,f=p*(Number(fee)||0)/100,c=p*(Number(cost)||0)/100;return {gross:g,fee:f,cost:c,net:g-f-c};},[amount,fee,edge,cost]);
+  function notify(s){setToast(s);window.setTimeout(()=>setToast(""),3200);}
+  const navButtons=nav.map(([label,Icon])=><button key={label} className={"nav-item "+(active===label?"active":"")} onClick={()=>{setActive(label);setMobile(false);}}><Icon size={17}/><span>{label}</span>{label==="Arbitrage scanner"&&<i className="nav-count">03</i>}</button>);
+  return <div className="app-shell">
+    <aside className={"sidebar "+(mobile?"sidebar-open":"")}>
+      <div className="brand"><div className="brand-mark"><Layers3 size={19}/></div><div><div className="brand-name">OBSIDIAN<span> / </span>FL</div><div className="brand-sub">LIQUIDITY TERMINAL</div></div><button className="mobile-close icon-btn" onClick={()=>setMobile(false)}><X size={18}/></button></div>
+      <div className="workspace-label">WORKSPACE</div><div className="network-card"><i className="network-dot"/><div><b>BNB Smart Chain</b><small>Chain ID · 56</small></div><ChevronDown size={14} className="muted-icon"/></div>
+      <div className="nav-label">TERMINAL</div><nav>{navButtons}</nav>
+      <div className="nav-label lower-label">PREFERENCES</div><button className="nav-item" onClick={()=>notify("Settings will be available after provider configuration.")}><Settings2 size={17}/>Settings</button><button className="nav-item" onClick={()=>notify("Documentation is being prepared.")}><CircleHelp size={17}/>Documentation</button>
+      <div className="sidebar-bottom"><div className="security-mini"><ShieldCheck size={16}/>Simulation environment<i/></div><div className="profile"><div className="avatar">O</div><div><b>Operator</b><small>Local workspace</small></div><span className="more-dots">···</span></div></div>
+    </aside>
+    {mobile&&<button className="scrim" onClick={()=>setMobile(false)}/>}
+    <main className="main">
+      <header className="topbar"><div className="top-left"><button className="mobile-menu icon-btn" onClick={()=>setMobile(true)}><Menu size={19}/></button><span className="breadcrumb">TERMINAL</span><span className="crumb-slash">/</span><b>{active.toUpperCase()}</b></div><div className="top-actions"><div className="live-pill"><span/>SIMULATION MODE</div><button className="icon-btn notification" onClick={()=>notify("No new alerts.")}><Bell size={17}/></button><button className="connect-btn" onClick={()=>notify("Wallet connection is disabled in this simulation build.")}><Wallet size={15}/> Connect wallet</button></div></header>
+      <div className="content">
+        <div className="page-heading"><div><div className="eyebrow"><i/>BNB CHAIN · RESEARCH ENVIRONMENT</div><h1>{active==="Overview"?"Liquidity overview":active}</h1><p>Monitor routes, model flash-loan economics, and prepare your execution workflow.</p></div><div className="heading-right"><div className="updated"><i/>LOCAL DEMO DATA</div><button className="outline-btn" onClick={()=>notify("Demo data refreshed.")}><RefreshCw size={14}/>Refresh</button></div></div>
+        <div className="notice"><div className="notice-icon"><LockKeyhole size={16}/></div><div><b>Provider bridge not connected</b><span>Simulation-only workspace. Later, connect your chosen lender by implementing <code>web/src/bridge/provider.js</code>.</span></div><label>NOT CONFIGURED</label></div>
+        <section className="metric-grid"><Metric label="AVAILABLE LIQUIDITY" value="—" detail="Provider connection required" icon={Layers3}/><Metric label="ROUTES MONITORED" value="03" detail="Illustrative market pairs" icon={ArrowLeftRight}/><Metric label="SIMULATED NET P&L" value={ran?money(calc.net):"$0.00"} detail={ran?"Latest local calculation":"No simulations run"} icon={Activity}/><Metric label="NETWORK STATUS" value="OFFLINE" detail="No RPC configured" icon={Radio} status/></section>
+        <div className="section-row"><div><div className="section-kicker">MARKET INTELLIGENCE</div><h2>Arbitrage watchlist</h2></div><button className="text-btn" onClick={()=>setActive("Arbitrage scanner")}>Open scanner <ArrowUpRight size={14}/></button></div>
+        <section className="panel market-panel"><div className="panel-top"><div><b>Cross-venue price monitor</b><small>Illustrative prices · not live quotes</small></div><div className="panel-tools"><i/>DEMO FEED <button className="icon-btn" onClick={()=>notify("Demo feed refreshed.")}><RefreshCw size={14}/></button></div></div><div className="table-wrap"><table><thead><tr><th>MARKET</th><th>BUY VENUE</th><th>SELL VENUE</th><th>BUY PRICE</th><th>SELL PRICE</th><th>DEPTH</th><th>STATUS</th></tr></thead><tbody>{markets.map(m=><tr key={m.pair}><td className="pair-cell">{m.pair}</td><td>{m.a}</td><td>{m.b}</td><td className="number">{m.buy.toLocaleString("en-US")}</td><td className="number">{m.sell.toLocaleString("en-US")}</td><td>{m.depth}</td><td><span className="watch-tag">WATCH</span></td></tr>)}</tbody></table></div><div className="panel-foot"><span>Static sample values for interface testing.</span><span>3 MARKETS <i>/</i> BNB MAINNET TARGET</span></div></section>
+        <div className="lower-grid">
+          <section className="panel calculator"><div className="panel-top"><div><b>Flash-loan simulator</b><small>Model a single-transaction opportunity</small></div><span className="sim-tag">SIMULATOR</span></div>
+            <Field label="LOAN PRINCIPAL" suffix="USDT"><div className="amount-input"><span>$</span><input value={amount} onChange={e=>{setAmount(e.target.value);setRan(false);}} inputMode="decimal"/><span className="currency">USDT</span></div></Field>
+            <div className="field-grid"><Field label="GROSS EDGE"><div className="small-input"><input value={edge} onChange={e=>{setEdge(e.target.value);setRan(false);}} inputMode="decimal"/><span>%</span></div></Field><Field label="PROVIDER FEE"><div className="small-input"><input value={fee} onChange={e=>{setFee(e.target.value);setRan(false);}} inputMode="decimal"/><span>%</span></div></Field><Field label="OTHER COSTS"><div className="small-input"><input value={cost} onChange={e=>{setCost(e.target.value);setRan(false);}} inputMode="decimal"/><span>%</span></div></Field></div>
+            <button className="primary-btn" onClick={()=>{setRan(true);notify("Local simulation calculated. No wallet or transaction used.");}}><Zap size={15}/>Calculate simulation</button><p className="micro-copy">Estimates only. Actual fees, gas, slippage, liquidity and execution risk are not connected.</p>
+          </section>
+          <section className="panel breakdown"><div className="panel-top"><div><b>Profit breakdown</b><small>Estimated transaction economics</small></div><SlidersHorizontal size={16} className="muted-icon"/></div><div className="breakdown-list"><BreakRow label="Gross trading profit" value={money(calc.gross)} positive/><BreakRow label="Flash-loan fee" value={"−"+money(calc.fee)}/><BreakRow label="Gas & other costs" value={"−"+money(calc.cost)}/></div><div className="net-box"><div><span>ESTIMATED NET PROFIT</span><strong className={calc.net<0?"negative":""}>{money(calc.net)}</strong></div><div className="net-icon"><ArrowDownUp size={17}/></div></div><div className="provider-status"><div className="provider-symbol"><Layers3 size={17}/></div><div><b>Lending provider</b><small>Awaiting your provider selection</small></div><span className="pending-tag">PENDING</span></div></section>
+        </div>
+        <footer className="footer"><span>OBSIDIAN FL <i>·</i> BUILD 0.1.0</span><span><ShieldCheck size={13}/>NO LIVE TRANSACTIONS <i>·</i> MOCK DATA ONLY</span></footer>
+      </div>
+    </main>
+    {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
+  </div>;
+}
+function Metric({label,value,detail,icon:Icon,status}){return <div className="metric-card"><div className="metric-head"><span>{label}</span><Icon size={16}/></div><div className={"metric-value "+(status?"status-off":"")}>{value}</div><div className="metric-detail">{status&&<i/>}{detail}</div></div>;}
+function Field({label,suffix,children}){return <div className="form-field"><label>{label}{suffix&&<span>{suffix}</span>}</label>{children}</div>;}
+function BreakRow({label,value,positive}){return <div className="break-row"><span>{label}</span><b className={positive?"positive":""}>{value}</b></div>;}
