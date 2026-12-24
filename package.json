@@ -1,0 +1,1 @@
+{"name":"bnb-usdt-flashloan-lab","version":"1.0.0","private":true,"scripts":{"compile":"hardhat compile","test":"hardhat test","clean":"hardhat clean"},"devDependencies":{"@nomicfoundation/hardhat-toolbox":"^5.0.0","hardhat":"^2.22.17"}}
