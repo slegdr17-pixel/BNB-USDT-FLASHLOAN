@@ -40,6 +40,7 @@ async function loadCandles(poolAddress, frame) {
 
 export default function MarketChart({ pairs = [] }) {
   const hostRef = useRef(null);
+  const tvHostRef = useRef(null);
   const chartRef = useRef(null);
   const candleRef = useRef(null);
   const volumeRef = useRef(null);
@@ -56,7 +57,35 @@ export default function MarketChart({ pairs = [] }) {
   const activePair = chartPairs.find(p => p.pairAddress === selected) || chartPairs[0] || null;
   const frame = FRAMES.find(f => f.label === frameLabel) || FRAMES[1];
   const tvInterval = ({ "1m": "1", "5m": "5", "15m": "15", "1H": "60", "4H": "240", "1D": "D" })[frameLabel] || "5";
-  const tvUrl = "https://www.tradingview.com/widgetembed/?symbol=" + encodeURIComponent(futuresSymbol) + "&interval=" + tvInterval + "&theme=dark&style=1&locale=en&toolbarbg=%23101316&hide_top_toolbar=0&hide_side_toolbar=0&allow_symbol_change=0&saveimage=0&withdateranges=1&details=1&hotlist=0&calendar=0&hide_volume=0";
+
+
+  useEffect(() => {
+    if (marketMode !== "futures" || !tvHostRef.current) return;
+    const host = tvHostRef.current;
+    host.innerHTML = "";
+    const container = document.createElement("div");
+    container.className = "tradingview-widget-container";
+    container.style.width = "100%";
+    container.style.height = "470px";
+    const widget = document.createElement("div");
+    widget.className = "tradingview-widget-container__widget";
+    widget.style.width = "100%";
+    widget.style.height = "calc(100% - 32px)";
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.async = true;
+    script.textContent = JSON.stringify({
+      autosize: true, symbol: futuresSymbol, interval: tvInterval,
+      timezone: "Etc/UTC", theme: "dark", style: "1", locale: "en",
+      allow_symbol_change: false, calendar: false,
+      support_host: "https://www.tradingview.com"
+    });
+    container.appendChild(widget);
+    container.appendChild(script);
+    host.appendChild(container);
+    return () => { host.innerHTML = ""; };
+  }, [marketMode, futuresSymbol, tvInterval]);
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -161,7 +190,7 @@ export default function MarketChart({ pairs = [] }) {
       <div className="chart-frames">{FRAMES.map(f => <button key={f.label} className={frameLabel === f.label ? "selected" : ""} onClick={() => setFrameLabel(f.label)}>{f.label}</button>)}</div>
       <span className="chart-updated">{lastUpdated ? lastUpdated.toLocaleTimeString() : "—"}</span>
     </div>
-    <div className="chart-canvas" ref={hostRef} style={{ display: marketMode === "crypto" ? "block" : "none" }} />{marketMode === "futures" && <iframe className="tradingview-futures-frame" title={futuresSymbol + " futures chart"} src={tvUrl} loading="lazy" allowFullScreen /> }
+    <div className="chart-canvas" ref={hostRef} style={{ display: marketMode === "crypto" ? "block" : "none" }} /><div className="tradingview-futures-host" ref={tvHostRef} style={{ display: marketMode === "futures" ? "block" : "none" }} />
     {error && marketMode === "crypto" && <div className="chart-error">{error}</div>}
     <div className="panel-foot"><span>{marketMode === "futures" ? "Source: TradingView embedded chart · CME continuous futures" : "Source: GeckoTerminal public API · pool OHLCV"}</span><span>{marketMode === "futures" ? futuresSymbol + " · " + frameLabel : candles.length + " CANDLES / REFRESH 60S"}</span></div>
     <div className="chart-disclaimer">{marketMode === "futures" ? "TradingView-hosted chart for continuous CME futures symbols. Real-time exchange data availability and delay depend on TradingView and CME market-data entitlements; this embed does not provide a raw data API or brokerage execution." : "Indexed DEX candles, not TradingView exchange data or executable quotes. Public API is cached and rate-limited; verify current pool state and router quotes separately before any transaction."}</div>
