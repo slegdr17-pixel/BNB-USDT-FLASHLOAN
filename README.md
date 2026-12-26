@@ -38,7 +38,7 @@ To create a production frontend bundle:
 npm run build
 ```
 
-The dashboard currently runs in **simulation mode** with illustrative market data. It does not connect a wallet, query live prices, borrow funds, or submit transactions.
+The dashboard now has a **live read-only data mode**: it reads indexed BNB Chain USDT pair observations from DexScreener, public Venus market metadata, and verifies BNB Smart Chain RPC connectivity (chain ID 56 and latest block). It does not connect/sign with a wallet, borrow funds, or submit transactions. The fee/edge panel is a manual calculator, not a live arbitrage profitability engine.
 
 ### Lending-provider bridge
 
@@ -46,7 +46,7 @@ The integration boundary is `web/src/bridge/provider.js`. It is intentionally un
 
 ## Live market data and provider adapters
 
-The web terminal reads public BNB Chain USDT token-pair observations from the DexScreener token-pairs API and refreshes them every 30 seconds. These are indexed market observations (price, liquidity, volume and 24-hour change), not executable quotes. Execution must use fresh on-chain/router quotes and transaction simulation.
+The web terminal reads public BNB Chain USDT token-pair observations from the DexScreener token-pairs API, public Venus market metadata, and BSC JSON-RPC chain/block status. It refreshes every 30 seconds. These are indexed market observations (price, liquidity, volume and 24-hour change), not executable quotes. Execution must use fresh on-chain/router quotes and transaction simulation.
 
 ### Add any compatible lending provider
 
