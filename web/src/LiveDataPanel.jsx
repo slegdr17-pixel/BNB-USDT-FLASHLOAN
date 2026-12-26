@@ -20,7 +20,8 @@ const usd = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency:
 
 export default function LiveDataPanel({ onData }) {
   const [pairs, setPairs] = useState([]);
-  const [venus, setVenus] = useState(null);\n  const [rpcStatus, setRpcStatus] = useState(null);
+  const [venus, setVenus] = useState(null);
+  const [rpcStatus, setRpcStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updated, setUpdated] = useState(null);
   const [errors, setErrors] = useState([]);
@@ -32,6 +33,8 @@ export default function LiveDataPanel({ onData }) {
     else nextErrors.push("DEX market feed: " + outcomes[0].reason.message);
     if (outcomes[1].status === "fulfilled") setVenus(outcomes[1].value);
     else nextErrors.push("Venus API: " + outcomes[1].reason.message);
+    if (outcomes[2].status === "fulfilled") setRpcStatus(outcomes[2].value);
+    else { setRpcStatus(null); nextErrors.push("BSC RPC: " + outcomes[2].reason.message); }
     setErrors(nextErrors);
     setUpdated(new Date());
     setLoading(false);
