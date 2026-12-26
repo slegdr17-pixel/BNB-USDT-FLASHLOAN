@@ -74,3 +74,13 @@ Optional environment settings:
 - `MAX_PAIRS`: maximum pairs to inspect (default `40`, hard maximum `100`).
 
 The scanner is strictly read-only. It compares reserve-implied spot prices for the same token across venues. A displayed spread is only a discovery signal: it is not an executable quote and does not account for pool fees, route price impact, token transfer taxes, gas, flash-loan fees, block movement, or MEV. Never use this output alone to submit a transaction. The next milestone is protocol-specific router quoting and fork-based transaction simulation.
+
+## PancakeSwap V2 quote probe (read-only)
+
+```bash
+npm run quote:pancake
+```
+
+This calls PancakeSwap V2 `getAmountsOut` on BNB Chain using `eth_call`, for a USDT → token → USDT route. Configure `QUOTE_USDT` (default 100), `MAX_TOKENS` (default 15, maximum 30), `MIN_LIQUIDITY_USD` (default 25000), and optionally `BSC_RPC_URL`.
+
+This probe validates router quote encoding and raw-unit decoding. It deliberately tests a same-router round trip, not arbitrage; the result should normally be negative because the same pools charge fees and incur price impact. It is not an executable quote guarantee and excludes gas, flash-loan fees, MEV, and block movement. The verified PancakeSwap V2 router address is documented in PancakeSwap-related developer references; confirm deployed bytecode and chain ID again before any future write path.
