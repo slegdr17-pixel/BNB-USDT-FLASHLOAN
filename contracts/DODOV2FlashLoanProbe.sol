@@ -33,7 +33,7 @@ contract DODOV2FlashLoanProbe is IDODOV2Callee {
         if (active) revert ProbeAlreadyActive();
         require(amount != 0, "ZERO_AMOUNT");
         active = true;
-        IDODOV2Pool(pool).flashLoan(amount, 0, address(this), bytes(""));
+        IDODOV2Pool(pool).flashLoan(amount, 0, address(this), abi.encode(msg.sender));
         active = false;
     }
 
@@ -41,7 +41,7 @@ contract DODOV2FlashLoanProbe is IDODOV2Callee {
         if (active) revert ProbeAlreadyActive();
         require(amount != 0, "ZERO_AMOUNT");
         active = true;
-        IDODOV2Pool(pool).flashLoan(0, amount, address(this), bytes(""));
+        IDODOV2Pool(pool).flashLoan(0, amount, address(this), abi.encode(msg.sender));
         active = false;
     }
 
