@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 20
       - name: Install root dependencies
-        run: npm install
+        run: npm install --include=optional
       - name: Compile Solidity
         run: npm run compile
       - name: Run Hardhat tests
