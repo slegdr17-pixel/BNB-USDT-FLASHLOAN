@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import LiveDataPanel from "./LiveDataPanel";
 import ProviderBridgePanel from "./ProviderBridgePanel";
 import MarketChart from "./MarketChart";
@@ -13,7 +13,45 @@ const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD
 const price = n => new Intl.NumberFormat("en-US",{style:"decimal",maximumFractionDigits:n < 1 ? 8 : 2}).format(n || 0);
 
 export default function App(){
-  const [active,setActive]=useState("Overview"),[livePairs,setLivePairs]=useState([]),[rpcStatus,setRpcStatus]=useState(null),[amount,setAmount]=useState("100000"),[fee,setFee]=useState("0.05"),[edge,setEdge]=useState("0.30"),[cost,setCost]=useState("0.04"),[ran,setRan]=useState(false),[mobile,setMobile]=useState(false),[toast,setToast]=useState("");
+  const [active,setActive]=useState("Overview"),[livePairs,setLivePairs]=useState([]),[rpcStatus,setRpcStatus]=useState(null),[amount,setAmount]=useState("100000"),[fee,setFee]=useState("0.05"),[edge,setEdge]=useState("0.30"),[cost,setCost]=useState("0.04"),[ran,setRan]=useState(false),[mobile,setMobile]=useState(false),[toast,setToast]=useState(""),[wallet,setWallet]=useState(null),[walletBusy,setWalletBusy]=useState(false);
+  const BSC_CHAIN_ID = "0x38";
+  async function syncWallet(){
+    if(!window.ethereum) return setWallet(null);
+    const accounts=await window.ethereum.request({method:"eth_accounts"});
+    if(!accounts?.length){setWallet(null);return;}
+    const [chainId,balanceHex]=await Promise.all([
+      window.ethereum.request({method:"eth_chainId"}),
+      window.ethereum.request({method:"eth_getBalance",params:[accounts[0],"latest"]})
+    ]);
+    setWallet({address:accounts[0],chainId,balance:Number(BigInt(balanceHex))/1e18});
+  }
+  async function connectWallet(){
+    if(!window.ethereum){notify("MetaMask not detected. Install or unlock the browser wallet, then reload.");return;}
+    setWalletBusy(true);
+    try{
+      const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+      if(!accounts?.length) return;
+      const chainId=await window.ethereum.request({method:"eth_chainId"});
+      if(chainId!==BSC_CHAIN_ID){
+        try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:BSC_CHAIN_ID}]});}
+        catch(error){
+          if(error.code===4902) await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:BSC_CHAIN_ID,chainName:"BNB Smart Chain",nativeCurrency:{name:"BNB",symbol:"BNB",decimals:18},rpcUrls:["https://bsc-dataseed.binance.org/"],blockExplorerUrls:["https://bscscan.com/"]}]});
+          else throw error;
+        }
+      }
+      await syncWallet();
+      notify("Wallet connected. Address and BNB balance loaded. No transaction was sent.");
+    }catch(error){notify(error.code===4001?"Wallet connection was rejected.":(error.message||"Wallet connection failed."));}
+    finally{setWalletBusy(false);}
+  }
+  useEffect(()=>{
+    if(!window.ethereum) return;
+    const refresh=()=>syncWallet().catch(()=>setWallet(null));
+    window.ethereum.on?.("accountsChanged",refresh);
+    window.ethereum.on?.("chainChanged",refresh);
+    refresh();
+    return ()=>{window.ethereum.removeListener?.("accountsChanged",refresh);window.ethereum.removeListener?.("chainChanged",refresh);};
+  },[]);
   const calc=useMemo(()=>{const p=Math.max(0,Number(amount)||0),g=p*(Number(edge)||0)/100,f=p*(Number(fee)||0)/100,c=p*(Number(cost)||0)/100;return {gross:g,fee:f,cost:c,net:g-f-c};},[amount,fee,edge,cost]);
   function notify(s){setToast(s);window.setTimeout(()=>setToast(""),3200);}
   const navButtons=nav.map(([label,Icon])=><button key={label} className={"nav-item "+(active===label?"active":"")} onClick={()=>{setActive(label);setMobile(false);}}><Icon size={17}/><span>{label}</span>{label==="Arbitrage scanner"&&<i className="nav-count">03</i>}</button>);
@@ -27,7 +65,7 @@ export default function App(){
     </aside>
     {mobile&&<button className="scrim" onClick={()=>setMobile(false)}/>}
     <main className="main">
-      <header className="topbar"><div className="top-left"><button className="mobile-menu icon-btn" onClick={()=>setMobile(true)}><Menu size={19}/></button><span className="breadcrumb">TERMINAL</span><span className="crumb-slash">/</span><b>{active.toUpperCase()}</b></div><div className="top-actions"><div className="live-pill"><span/>READ-ONLY MODE</div><button className="icon-btn notification" onClick={()=>notify("No new alerts.")}><Bell size={17}/></button><button className="connect-btn" onClick={()=>notify("Wallet signing is disabled. Live execution is not enabled.")}><Wallet size={15}/> Connect wallet</button></div></header>
+      <header className="topbar"><div className="top-left"><button className="mobile-menu icon-btn" onClick={()=>setMobile(true)}><Menu size={19}/></button><span className="breadcrumb">TERMINAL</span><span className="crumb-slash">/</span><b>{active.toUpperCase()}</b></div><div className="top-actions"><div className="live-pill"><span/>READ-ONLY MODE</div><button className="icon-btn notification" onClick={()=>notify("No new alerts.")}><Bell size={17}/></button><div className="wallet-connect-wrap">{wallet&&<span className={"wallet-balance "+(wallet.chainId===BSC_CHAIN_ID?"":"wrong-chain")}>{wallet.balance.toFixed(4)} BNB</span>}<button className={"connect-btn "+(wallet?"wallet-connected":"")} onClick={connectWallet} disabled={walletBusy}><Wallet size={15}/>{walletBusy?"Connecting…":wallet?wallet.address.slice(0,6)+"…"+wallet.address.slice(-4):"Connect wallet"}</button></div></div></header>
       <div className="content">
         <div className="page-heading"><div><div className="eyebrow"><i/>BNB CHAIN · LIVE DATA / READ-ONLY</div><h1>{active==="Overview"?"Liquidity overview":active}</h1><p>Monitor routes, model flash-loan economics, and prepare your execution workflow.</p></div><div className="heading-right"><div className="updated"><i/>PUBLIC MARKET FEED</div><button className="outline-btn" onClick={()=>notify("Refreshing live market and BSC RPC data.")}><RefreshCw size={14}/>Refresh</button></div></div>
         <div className="notice"><div className="notice-icon"><LockKeyhole size={16}/></div><div><b>Extensible provider bridge ready</b><span>Add any compatible lender through its protocol-specific adapter. Real borrowing remains disabled until that adapter is implemented and verified.</span></div><label>ADAPTER REQUIRED</label></div>
