@@ -15,7 +15,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install root dependencies
         run: npm install --include=optional
       - name: Compile Solidity
@@ -26,7 +26,7 @@ jobs:
         run: npm run test:math
       - name: Install dashboard dependencies
         working-directory: web
-        run: npm install
+        run: npm install --include=optional
       - name: Build dashboard
         working-directory: web
         run: npm run build
