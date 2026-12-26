@@ -86,6 +86,14 @@ This calls PancakeSwap V2 `getAmountsOut` on BNB Chain using `eth_call`, for a U
 This probe validates router quote encoding and raw-unit decoding. It deliberately tests a same-router round trip, not arbitrage; the result should normally be negative because the same pools charge fees and incur price impact. It is not an executable quote guarantee and excludes gas, flash-loan fees, MEV, and block movement. The verified PancakeSwap V2 router address is documented in PancakeSwap-related developer references; confirm deployed bytecode and chain ID again before any future write path.
 
 
+## Read-only DODO V2 USDT pool discovery
+
+```bash
+npm run scan:dodo
+```
+
+The scanner queries the documented BNB Chain DVM, DPP and DSP factories for candidate USDT pairs discovered from the BNB Chain token-pair index, then checks returned pool bytecode, token identities and current token balances at one block. Configure `BSC_RPC_URL`, `MIN_LIQUIDITY_USD` (default 10000), and `MAX_TOKENS` (default 50, maximum 100). This is pool discovery only: it does not establish that a pool supports a particular flash-loan amount or calculate the DODO equalization fee.
+
 ## DODO V2 execution core (new, mock-tested path)
 
 The repository now includes `contracts/DODOV2FlashArbitrage.sol`, a separate DODO V2 receiver/executor. It implements the protocol-specific `DVMFlashLoanCall`, `DPPFlashLoanCall`, and `DSPFlashLoanCall` callbacks and uses an allowlist of Uniswap-V2-compatible swap routers. It validates the callback pool/sender, requested asset and amount, route, deadline, minimum swap outputs, repayment amount, and minimum profit. Existing executor balances cannot subsidize a losing route.
