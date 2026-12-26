@@ -10,7 +10,8 @@
     "scan:bsc": "node scripts/scan-bsc-usdt-markets.mjs",
     "quote:pancake": "node scripts/quote-pancake-v2.mjs",
     "scan:dodo": "node scripts/scan-dodo-usdt-pools.mjs",
-    "scan:cross-router": "node scripts/scan-cross-router-quotes.mjs"
+    "scan:cross-router": "node scripts/scan-cross-router-quotes.mjs",
+    "inspect:dodo": "node scripts/inspect-dodo-pool.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
