@@ -6,7 +6,8 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "clean": "hardhat clean",
-    "test:math": "node scripts/test-arbitrage-math.mjs"
+    "test:math": "node scripts/test-arbitrage-math.mjs",
+    "scan:bsc": "node scripts/scan-bsc-usdt-markets.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
