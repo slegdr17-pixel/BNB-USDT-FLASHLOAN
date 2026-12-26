@@ -58,3 +58,19 @@ The lender bridge is an adapter registry in `web/src/bridge/provider.js`. Add a 
 - `buildFlashLoanRequest(params)`
 
 Each provider adapter must implement its own authorization, asset support, fee calculation, callback validation and repayment behavior. This makes the bridge extensible to different providers; it does not make different lending protocols ABI- or callback-compatible automatically. Keep secrets out of the browser. A secure server-side transaction builder/simulator and independent contract review are required before mainnet use.
+
+## Read-only BNB Chain market scanner
+
+A first live-data milestone verifies BNB Smart Chain (chain ID 56), discovers USDT pairs through DexScreener, and reads each pair's token addresses, decimals, and reserves directly through BSC JSON-RPC.
+
+```bash
+npm run scan:bsc
+```
+
+Optional environment settings:
+
+- `BSC_RPC_URL`: override the public BSC RPC endpoint.
+- `MIN_LIQUIDITY_USD`: minimum indexed liquidity threshold (default `10000`).
+- `MAX_PAIRS`: maximum pairs to inspect (default `40`, hard maximum `100`).
+
+The scanner is strictly read-only. It compares reserve-implied spot prices for the same token across venues. A displayed spread is only a discovery signal: it is not an executable quote and does not account for pool fees, route price impact, token transfer taxes, gas, flash-loan fees, block movement, or MEV. Never use this output alone to submit a transaction. The next milestone is protocol-specific router quoting and fork-based transaction simulation.
