@@ -11,7 +11,8 @@
     "quote:pancake": "node scripts/quote-pancake-v2.mjs",
     "scan:dodo": "node scripts/scan-dodo-usdt-pools.mjs",
     "scan:cross-router": "node scripts/scan-cross-router-quotes.mjs",
-    "inspect:dodo": "node scripts/inspect-dodo-pool.mjs"
+    "inspect:dodo": "node scripts/inspect-dodo-pool.mjs",
+    "probe:dodo": "hardhat run scripts/probe-dodo-flashloan.js --network hardhat"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
