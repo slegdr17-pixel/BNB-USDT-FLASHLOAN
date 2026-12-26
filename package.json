@@ -7,7 +7,8 @@
     "test": "hardhat test",
     "clean": "hardhat clean",
     "test:math": "node scripts/test-arbitrage-math.mjs",
-    "scan:bsc": "node scripts/scan-bsc-usdt-markets.mjs"
+    "scan:bsc": "node scripts/scan-bsc-usdt-markets.mjs",
+    "quote:pancake": "node scripts/quote-pancake-v2.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
