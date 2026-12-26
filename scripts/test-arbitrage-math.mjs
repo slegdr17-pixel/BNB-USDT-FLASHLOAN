@@ -14,12 +14,12 @@ assert.equal(profitable.netProfit, "69700");
 
 const losingAfterGas = calculateNetArbitrage({
   principal: "100000000",
-  quoteOut: "100150000",
+  quoteOut: "100130000",
   flashFee: "90000",
   gasCost: "50000"
 });
 assert.equal(losingAfterGas.profitable, false);
-assert.equal(losingAfterGas.netProfit, "10000".replace("10000", "10000"));
+assert.equal(losingAfterGas.netProfit, "-10000");
 
 const breakEven = calculateNetArbitrage({
   principal: "100000000",
