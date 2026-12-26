@@ -70,47 +70,26 @@ contract DODOV2FlashArbitrage is IDODOV2Callee {
         emit RouterApprovalChanged(router, approved);
     }
 
-    /// @param lenderFee Conservative fee estimate in loan-token base units.
-    ///        DODO validates pool repayment after callback; an underestimated fee reverts.
-    function start(
-        address loanToken,
-        uint256 amount,
-        address midToken,
-        address buyRouter,
-        address sellRouter,
-        uint256 lenderFee,
-        uint256 minMidOut,
-        uint256 minFinalOut,
-        uint256 minProfit,
-        uint256 deadline
-    ) external onlyOwner {
+    /// @notice Starts one DODO V2 flash-loan arbitrage using an explicit, caller-supplied fee estimate.
+    /// @dev DODO independently validates pool balance restoration after the callback; an underestimated fee reverts.
+    function start(Execution calldata request) external onlyOwner {
         if (entered || active) revert ReentrantCall();
         if (
-            amount == 0 || midToken == address(0) || midToken == loanToken ||
-            (loanToken != baseToken && loanToken != quoteToken) ||
-            buyRouter == address(0) || sellRouter == address(0) || buyRouter == sellRouter ||
-            !approvedRouter[buyRouter] || !approvedRouter[sellRouter] ||
-            deadline <= block.timestamp || deadline > block.timestamp + 120
+            request.amount == 0 || request.midToken == address(0) || request.midToken == request.loanToken ||
+            (request.loanToken != baseToken && request.loanToken != quoteToken) ||
+            request.buyRouter == address(0) || request.sellRouter == address(0) ||
+            request.buyRouter == request.sellRouter ||
+            !approvedRouter[request.buyRouter] || !approvedRouter[request.sellRouter] ||
+            request.deadline <= block.timestamp || request.deadline > block.timestamp + 120
         ) revert BadRoute();
 
-        current = Execution({
-            loanToken: loanToken,
-            midToken: midToken,
-            buyRouter: buyRouter,
-            sellRouter: sellRouter,
-            amount: amount,
-            lenderFee: lenderFee,
-            minMidOut: minMidOut,
-            minFinalOut: minFinalOut,
-            minProfit: minProfit,
-            deadline: deadline
-        });
+        current = request;
         active = true;
         entered = true;
 
-        uint256 baseAmount = loanToken == baseToken ? amount : 0;
-        uint256 quoteAmount = loanToken == quoteToken ? amount : 0;
-        IDODOV2Pool(pool).flashLoan(baseAmount, quoteAmount, address(this), abi.encode(amount, loanToken));
+        uint256 baseAmount = request.loanToken == baseToken ? request.amount : 0;
+        uint256 quoteAmount = request.loanToken == quoteToken ? request.amount : 0;
+        IDODOV2Pool(pool).flashLoan(baseAmount, quoteAmount, address(this), abi.encode(request.amount, request.loanToken));
 
         // DODO returns only after its own pool-balance/fee validation succeeds.
         active = false;
