@@ -27,8 +27,8 @@ contract MockDODOV2Pool is IDODOV2Pool {
             IDODOV2Callee(assetTo).DPPFlashLoanCall(msg.sender, baseAmount, quoteAmount, data);
         }
 
-        uint256 baseRequired = baseBefore + baseAmount + (baseAmount * feeBps / 10_000);
-        uint256 quoteRequired = quoteBefore + quoteAmount + (quoteAmount * feeBps / 10_000);
+        uint256 baseRequired = baseBefore + (baseAmount * feeBps / 10_000);
+        uint256 quoteRequired = quoteBefore + (quoteAmount * feeBps / 10_000);
         require(IERC20(_BASE_TOKEN_).balanceOf(address(this)) >= baseRequired, "BASE_NOT_REPAID");
         require(IERC20(_QUOTE_TOKEN_).balanceOf(address(this)) >= quoteRequired, "QUOTE_NOT_REPAID");
     }
