@@ -18,7 +18,7 @@ async function fetchBscRpcStatus() {
 
 const usd = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: n >= 1e6 ? "compact" : "standard", maximumFractionDigits: n >= 100 ? 2 : 6 }).format(n || 0);
 
-export default function LiveDataPanel({ onData }) {
+export default function LiveDataPanel({ onData, onRpcStatus }) {
   const [pairs, setPairs] = useState([]);
   const [venus, setVenus] = useState(null);
   const [rpcStatus, setRpcStatus] = useState(null);
@@ -33,8 +33,8 @@ export default function LiveDataPanel({ onData }) {
     else nextErrors.push("DEX market feed: " + outcomes[0].reason.message);
     if (outcomes[1].status === "fulfilled") setVenus(outcomes[1].value);
     else nextErrors.push("Venus API: " + outcomes[1].reason.message);
-    if (outcomes[2].status === "fulfilled") setRpcStatus(outcomes[2].value);
-    else { setRpcStatus(null); nextErrors.push("BSC RPC: " + outcomes[2].reason.message); }
+    if (outcomes[2].status === "fulfilled") { setRpcStatus(outcomes[2].value); onRpcStatus?.(outcomes[2].value); }
+    else { setRpcStatus(null); onRpcStatus?.(null); nextErrors.push("BSC RPC: " + outcomes[2].reason.message); }
     setErrors(nextErrors);
     setUpdated(new Date());
     setLoading(false);
