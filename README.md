@@ -84,3 +84,14 @@ npm run quote:pancake
 This calls PancakeSwap V2 `getAmountsOut` on BNB Chain using `eth_call`, for a USDT → token → USDT route. Configure `QUOTE_USDT` (default 100), `MAX_TOKENS` (default 15, maximum 30), `MIN_LIQUIDITY_USD` (default 25000), and optionally `BSC_RPC_URL`.
 
 This probe validates router quote encoding and raw-unit decoding. It deliberately tests a same-router round trip, not arbitrage; the result should normally be negative because the same pools charge fees and incur price impact. It is not an executable quote guarantee and excludes gas, flash-loan fees, MEV, and block movement. The verified PancakeSwap V2 router address is documented in PancakeSwap-related developer references; confirm deployed bytecode and chain ID again before any future write path.
+
+
+## DODO V2 execution core (new, mock-tested path)
+
+The repository now includes `contracts/DODOV2FlashArbitrage.sol`, a separate DODO V2 receiver/executor. It implements the protocol-specific `DVMFlashLoanCall`, `DPPFlashLoanCall`, and `DSPFlashLoanCall` callbacks and uses an allowlist of Uniswap-V2-compatible swap routers. It validates the callback pool/sender, requested asset and amount, route, deadline, minimum swap outputs, repayment amount, and minimum profit. Existing executor balances cannot subsidize a losing route.
+
+The contract takes a conservative lender-fee estimate in loan-token base units as part of the execution request. DODO independently checks pool balance restoration after the callback; an underestimated fee causes the pool transaction to revert. The fee is **not** automatically quoted by this contract. Do not guess it.
+
+Mock coverage is in `test/DODOV2FlashArbitrage.test.js`, with mock DODO callback pool and mock V2 routers. These tests validate our callback/accounting logic only; they do not prove compatibility with a live DODO pool, live router, or a profitable BNB Chain route.
+
+**Still not enabled:** no mainnet deployment, no wallet signer, no private-key handling, no verified live USDT DODO pool selection, no automated DODO fee preview, no two-venue live executable quote engine, no fork simulation, and no transaction submission service. The next required work is live pool discovery/verification, exact DODO fee/repayment simulation, independently sourced router quotes, fork tests at a pinned block, and security review. Do not deploy or fund this contract yet.
