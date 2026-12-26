@@ -103,3 +103,17 @@ The contract takes a conservative lender-fee estimate in loan-token base units a
 Mock coverage is in `test/DODOV2FlashArbitrage.test.js`, with mock DODO callback pool and mock V2 routers. These tests validate our callback/accounting logic only; they do not prove compatibility with a live DODO pool, live router, or a profitable BNB Chain route.
 
 **Still not enabled:** no mainnet deployment, no wallet signer, no private-key handling, no verified live USDT DODO pool selection, no automated DODO fee preview, no two-venue live executable quote engine, no fork simulation, and no transaction submission service. The next required work is live pool discovery/verification, exact DODO fee/repayment simulation, independently sourced router quotes, fork tests at a pinned block, and security review. Do not deploy or fund this contract yet.
+
+## Cross-router executable quote scanner (read-only)
+
+A new `npm run scan:cross-router` probe requests exact-input quotes from two configured Uniswap-V2-compatible routers on BNB Chain. It buys a token through PancakeSwap V2 and quotes selling that exact token amount through a second router, then checks the reverse direction. It uses router `getAmountsOut` calls via read-only RPC.
+
+Set `SECOND_V2_ROUTER` to a separately verified BNB Chain V2-compatible router address and optionally `SECOND_V2_NAME`. The scanner intentionally refuses to assume an unverified second venue. Example:
+
+```bash
+SECOND_V2_ROUTER=0x... SECOND_V2_NAME="Verified Venue" npm run scan:cross-router
+```
+
+Optional: `QUOTE_USDT` (default 100), `MAX_TOKENS` (default 15, maximum 30), `MIN_LIQUIDITY_USD` (default 25000), and `BSC_RPC_URL`.
+
+This is a live quote probe, not an arbitrage executor or proof of profit. Quotes are sequential read-only calls and can observe different state if the chain moves. Gross output excludes gas, DODO flash-loan equalization fee, slippage reserve, MEV, token transfer taxes and block movement. Before any transaction path, verify router bytecode and factory, quote the actual lender repayment, estimate gas, pin a block, simulate the exact atomic calldata on a fork, and enforce a conservative net-profit threshold. No wallet or signing is used.
