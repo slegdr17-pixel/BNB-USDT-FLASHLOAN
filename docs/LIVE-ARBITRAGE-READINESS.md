@@ -47,6 +47,12 @@ All calculations must use integer token base units (USDT on BNB Chain uses 18 de
 
 The helper in `web/src/data/arbitrageMath.js` applies an explicit slippage reserve using integer arithmetic. It does not fetch quotes, estimate gas, validate a lender, simulate calldata, or submit a transaction.
 
-## Immediate next engineering milestone
+## Current implementation update
 
-Implement the DODO pool discovery/read adapter and a quote-comparison service first. Keep wallet signing disabled until those services and fork simulation are proven. Then implement a dedicated DODO callback receiver; do not reuse the current generic `onFlashLoan` receiver because DODO's callback ABI is different.
+A separate `contracts/DODOV2FlashArbitrage.sol` now implements all three DODO V2 callback signatures and two sequential Uniswap-V2-compatible exact-input router swaps. It checks the configured pool, callback sender, borrowed token and amount, router allowlist, deadline, min-outs, repayment plus caller-supplied fee estimate, and minimum profit. The DODO pool performs its own final balance-restoration check after callback. Local mock coverage is in `test/DODOV2FlashArbitrage.test.js`.
+
+This is an execution-core implementation, not a live-ready bot. The fee amount is currently an explicit request field; it is not automatically derived from DODO's PMM equalization preview. Live DODO pool identity/liquidity, router deployment compatibility, fee preview, transaction simulation, and mainnet-fork tests remain unverified. Never pass a guessed fee or deploy this contract with funds.
+
+## Next engineering milestone
+
+Build a BNB Chain DODO factory scanner for USDT pools and read each candidate's token pair, runtime code, PMM state, balances, and liquidity at one pinned block. Implement exact DODO flash-loan repayment preview and independent exact-input quotes on two allowlisted venues. Only then wire an atomic fork test using a deployed test instance and verify the callback against live protocol bytecode. Keep signing and mainnet submission disabled until those checks and an independent security review pass.
