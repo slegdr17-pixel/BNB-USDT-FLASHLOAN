@@ -1,0 +1,35 @@
+name: DODO live-pool fork probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "contracts/DODOV2FlashLoanProbe.sol"
+      - "contracts/interfaces/IDODOV2Pool.sol"
+      - "scripts/probe-dodo-flashloan.js"
+      - "hardhat.config.js"
+      - "package.json"
+      - ".github/workflows/dodo-fork-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - name: Run local BNB Chain fork probe (1 USDT)
+        env:
+          BSC_FORK: "1"
+          BSC_RPC_URL: https://bsc-rpc.publicnode.com
+          DODO_POOL: "0xD5F05644EF5d0a36cA8C8B5177FfBd09eC63F92F"
+          PROBE_USDT: "1"
+        run: npm run probe:dodo
