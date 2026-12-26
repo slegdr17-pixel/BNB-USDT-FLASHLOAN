@@ -129,3 +129,19 @@ DODO_POOL=0x... npm run inspect:dodo
 Optional: set `DODO_TRADER` to the wallet address that will initiate the flash loan (defaults to the zero address for fee-model inspection). The inspector verifies BNB Chain ID, pool bytecode, base/quote token identities, USDT side, reserves, actual token balances, PMM state, and user trade fee rates when exposed. All reads are pinned to one block.
 
 **Important:** this is not a flash-loan fee calculator. DODO's post-callback equalization check depends on the exact resulting pool balances and PMM pricing. Do not treat LP/maintainer swap fee rates as the flash-loan fee. Exact repayment must be established by simulating the complete transaction on a pinned BNB Chain fork.
+
+
+## Local BNB Chain fork: DODO callback probe
+
+This opt-in probe borrows a small amount from a selected DODO V2 pool on a local Hardhat fork, returns the principal in the protocol callback, and reports whether the pool accepts the callback and repayment at the forked block. It does not submit a mainnet transaction and does not test an arbitrage route or profitability.
+
+```bash
+export BSC_RPC_URL="https://bsc-rpc.publicnode.com"
+export BSC_FORK=1
+export DODO_POOL="0xD5F05644EF5d0a36cA8C8B5177FfBd09eC63F92F"
+export PROBE_USDT=1
+npm install
+npm run probe:dodo
+```
+
+Optional: set `BSC_FORK_BLOCK` to pin a historical block. The probe contract is a test harness only; do not deploy it to mainnet or send it funds.
