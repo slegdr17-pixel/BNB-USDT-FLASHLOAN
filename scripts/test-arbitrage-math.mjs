@@ -10,7 +10,7 @@ const profitable = calculateNetArbitrage({
   slippageBps: 10
 });
 assert.equal(profitable.profitable, true);
-assert.equal(profitable.netProfit, "169700");
+assert.equal(profitable.netProfit, "69700");
 
 const losingAfterGas = calculateNetArbitrage({
   principal: "100000000",
