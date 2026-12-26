@@ -117,3 +117,15 @@ SECOND_V2_ROUTER=0x... SECOND_V2_NAME="Verified Venue" npm run scan:cross-router
 Optional: `QUOTE_USDT` (default 100), `MAX_TOKENS` (default 15, maximum 30), `MIN_LIQUIDITY_USD` (default 25000), and `BSC_RPC_URL`.
 
 This is a live quote probe, not an arbitrage executor or proof of profit. Quotes are sequential read-only calls and can observe different state if the chain moves. Gross output excludes gas, DODO flash-loan equalization fee, slippage reserve, MEV, token transfer taxes and block movement. Before any transaction path, verify router bytecode and factory, quote the actual lender repayment, estimate gas, pin a block, simulate the exact atomic calldata on a fork, and enforce a conservative net-profit threshold. No wallet or signing is used.
+
+## Pinned-block DODO V2 pool inspection
+
+After discovering candidate pools, inspect a specific candidate with:
+
+```bash
+DODO_POOL=0x... npm run inspect:dodo
+```
+
+Optional: set `DODO_TRADER` to the wallet address that will initiate the flash loan (defaults to the zero address for fee-model inspection). The inspector verifies BNB Chain ID, pool bytecode, base/quote token identities, USDT side, reserves, actual token balances, PMM state, and user trade fee rates when exposed. All reads are pinned to one block.
+
+**Important:** this is not a flash-loan fee calculator. DODO's post-callback equalization check depends on the exact resulting pool balances and PMM pricing. Do not treat LP/maintainer swap fee rates as the flash-loan fee. Exact repayment must be established by simulating the complete transaction on a pinned BNB Chain fork.
